@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>DeepGuard | Deepfake Detection</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #0b1020;
+            color: white;
+            min-height: 100vh;
+        }
+
+        header {
+            padding: 25px 8%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #252d42;
+        }
+
+        .logo {
+            font-size: 25px;
+            font-weight: bold;
+            color: #7c9cff;
+        }
+
+        .badge {
+            background: #172341;
+            color: #91aaff;
+            padding: 9px 15px;
+            border-radius: 20px;
+            font-size: 13px;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: 65px auto;
+            padding: 20px;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 42px;
+            margin-bottom: 15px;
+        }
+
+        h1 span {
+            color: #7c9cff;
+        }
+
+        .description {
+            color: #aab4ca;
+            line-height: 1.7;
+            margin-bottom: 35px;
+        }
+
+        .upload-box {
+            background: #141d32;
+            border: 2px dashed #465777;
+            border-radius: 18px;
+            padding: 40px 20px;
+            cursor: pointer;
+        }
+
+        .upload-box:hover {
+            border-color: #7c9cff;
+        }
+
+        .upload-icon {
+            font-size: 45px;
+            margin-bottom: 15px;
+        }
+
+        input {
+            display: none;
+        }
+
+        .upload-btn, .detect-btn {
+            display: inline-block;
+            padding: 13px 25px;
+            border: none;
+            border-radius: 9px;
+            background: #5279ed;
+            color: white;
+            font-size: 15px;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+
+        .detect-btn {
+            margin-top: 25px;
+            width: 100%;
+            font-weight: bold;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .preview {
+            max-width: 100%;
+            max-height: 300px;
+            margin-top: 25px;
+            border-radius: 12px;
+            display: none;
+        }
+
+        .result {
+            display: none;
+            margin-top: 30px;
+            padding: 25px;
+            background: #141d32;
+            border-radius: 15px;
+        }
+
+        .result h2 {
+            font-size: 30px;
+            margin-bottom: 12px;
+        }
+
+        .real {
+            color: #35d399;
+        }
+
+        .fake {
+            color: #ff6b78;
+        }
+
+        .error {
+            color: #ff9292;
+            margin-top: 15px;
+        }
+
+        .disclaimer {
+            color: #8591aa;
+            font-size: 12px;
+            margin-top: 30px;
+            line-height: 1.6;
+        }
+
+        footer {
+            text-align: center;
+            color: #8591aa;
+            padding: 25px;
+        }
+
+        @media(max-width: 600px) {
+            h1 {
+                font-size: 31px;
+            }
+
+            .container {
+                margin-top: 35px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">DeepGuard</div>
+    <div class="badge">AI-Powered Detection</div>
+</header>
+
+<main class="container">
+
+    <h1>Detect <span>Deepfake Images</span></h1>
+
+    <p class="description">
+        Upload an image and let our deep learning model analyze
+        whether it is REAL or FAKE.
+    </p>
+
+    <div class="upload-box" id="uploadBox">
+
+        <div class="upload-icon">📸</div>
+
+        <h3>Upload Your Image</h3>
+
+        <p style="color:#aab4ca; margin-top:10px;">
+            JPG, PNG or WEBP
+        </p>
+
+        <label for="imageInput" class="upload-btn">
+            Choose Image
+        </label>
+
+        <input
+            type="file"
+            id="imageInput"
+            accept="image/jpeg,image/png,image/webp"
+        >
+
+        <br>
+
+        <img id="preview" class="preview" alt="Selected image preview">
+
+    </div>
+
+    <button id="detectBtn" class="detect-btn" disabled>
+        Detect Image
+    </button>
+
+    <p id="error" class="error" role="alert"></p>
+
+    <div id="result" class="result" aria-live="polite">
+
+        <h2 id="prediction"></h2>
+
+        <p id="confidence"></p>
+
+        <p id="realProbability" style="margin-top:12px;"></p>
+
+        <p id="fakeProbability" style="margin-top:8px;"></p>
+
+    </div>
+
+    <p class="disclaimer">
+        This tool provides an AI-based prediction, not a guarantee
+        of authenticity. Results may contain errors.
+    </p>
+
+</main>
+
+<footer>
+    DeepGuard | Deepfake Detection Project
+</footer>
+
+<script>
+
+    const imageInput = document.getElementById("imageInput");
+    const preview = document.getElementById("preview");
+    const detectBtn = document.getElementById("detectBtn");
+    const result = document.getElementById("result");
+    const error = document.getElementById("error");
+
+    let selectedFile = null;
+
+    imageInput.addEventListener("change", function() {
+
+        const file = this.files[0];
+
+        result.style.display = "none";
+        error.textContent = "";
+
+        if (!file) return;
+
+        const allowedTypes = [
+            "image/jpeg",
+            "image/png",
+            "image/webp"
+        ];
+
+        if (!allowedTypes.includes(file.type)) {
+            error.textContent = "Please select a JPG, PNG or WEBP image.";
+            this.value = "";
+            selectedFile = null;
+            detectBtn.disabled = true;
+            preview.style.display = "none";
+            return;
+        }
+
+        selectedFile = file;
+
+        preview.src = URL.createObjectURL(file);
+        preview.style.display = "block";
+
+        detectBtn.disabled = false;
+    });
+
+
+    detectBtn.addEventListener("click", async function() {
+
+        if (!selectedFile) return;
+
+        const formData = new FormData();
+
+        formData.append("file", selectedFile);
+
+        detectBtn.disabled = true;
+        detectBtn.textContent = "Analyzing Image...";
+        result.style.display = "none";
+        error.textContent = "";
+
+        try {
+
+            const response = await fetch("/predict", {
+                method: "POST",
+                body: formData
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.detail || "Prediction failed");
+            }
+
+            const prediction = document.getElementById("prediction");
+
+            prediction.textContent = data.prediction;
+
+            prediction.className =
+                data.prediction === "REAL" ? "real" : "fake";
+
+            document.getElementById("confidence").textContent =
+                "Confidence: " + data.confidence + "%";
+
+            document.getElementById("realProbability").textContent =
+                "Real Probability: " +
+                (data.real_probability * 100).toFixed(2) + "%";
+
+            document.getElementById("fakeProbability").textContent =
+                "Fake Probability: " +
+                (data.fake_probability * 100).toFixed(2) + "%";
+
+            result.style.display = "block";
+
+        }
+
+        catch (err) {
+
+            error.textContent = err.message;
+
+        }
+
+        finally {
+
+            detectBtn.disabled = false;
+            detectBtn.textContent = "Detect Image";
+
+        }
+
+    });
+
+</script>
+
+</body>
+</html>
