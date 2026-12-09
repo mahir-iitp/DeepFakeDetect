@@ -1,315 +1,201 @@
-# 🔍 DeepGuard – AI-Powered Deepfake Image Detection
+# DeepFakeDetect
 
-<p align="center">
-  <b>Detect Real vs AI-Generated Fake Images Using Deep Learning</b>
-</p>
+DeepFakeDetect is a web-based deepfake image detection system. A user uploads an image through the web interface, and the system uses a Convolutional Neural Network (CNN) to classify it as **REAL** or **FAKE**, returning a confidence score with the result.
 
-<p align="center">
-  <img src="https://img.shields.io/badge/Python-3.12-blue?logo=python">
-  <img src="https://img.shields.io/badge/TensorFlow-Deep%20Learning-orange?logo=tensorflow">
-  <img src="https://img.shields.io/badge/FastAPI-Backend-009688?logo=fastapi">
-  <img src="https://img.shields.io/badge/Status-Active-success">
-  <img src="https://img.shields.io/badge/License-MIT-green">
-</p>
+The project is built with **FastAPI** for the backend and a **TensorFlow CNN model** for classification. It is intended for learning, research, and basic media verification.
 
 ---
 
-## 🌟 Overview
+## Features
 
-**DeepGuard** is a deep learning-based image classification application designed to identify whether an uploaded image is REAL or FAKE.
-
-The project uses a Convolutional Neural Network (CNN) trained on real and fake image datasets. A FastAPI backend serves predictions, while an interactive web interface allows users to upload images and view results.
-
-The goal is to make deepfake image detection accessible through a simple and user-friendly web application.
-
-## 🚀 Live Demo
-
-🌐 **Website:** [Add your deployed website URL here]
-
-📡 **API Documentation:** [Add your API documentation URL here]/docs
+- Image upload through a simple web interface
+- Automatic image preprocessing (resize, RGB conversion, normalization)
+- CNN-based classification into Real or Fake
+- Prediction result displayed together with a confidence score
+- FastAPI backend with automatic interactive API documentation
 
 ---
 
-## ✨ Features
+## How It Works
 
-- 🖼️ **Image Upload:** Upload JPG, JPEG, PNG, and WEBP images.
-- 🤖 **Deep Learning:** CNN-based image classification.
-- ⚡ **Real-Time Prediction:** Analyze uploaded images through FastAPI.
-- 📊 **Confidence Score:** Display prediction confidence.
-- 🔍 **Probability Analysis:** Show real and fake probabilities.
-- 🌐 **Interactive Interface:** Simple and responsive web design.
-- 🚀 **API Integration:** FastAPI prediction endpoint.
-- ☁️ **Deployment Ready:** Suitable for cloud deployment.
-
----
-
-## 🧠 How It Works
-
-```text
-          User
-           |
-           v
-      Upload Image
-           |
-           v
-      Web Interface
-           |
-           v
-       FastAPI
-           |
-           v
-   Image Preprocessing
-     Resize 200x200
-      RGB Conversion
-      Normalization
-           |
-           v
-       CNN Model
-           |
-           v
-     Classification
-        /     \
-       /       \
-      v         v
-    REAL       FAKE
-       \       /
-        \     /
-          v
-    Prediction Result
-    + Confidence Score
+```mermaid
+flowchart TD
+    A[User] --> B[Upload Image]
+    B --> C[Web Interface]
+    C --> D[FastAPI]
+    D --> E["Image Preprocessing<br/>Resize 200x200 · RGB Conversion · Normalization"]
+    E --> F[CNN Model]
+    F --> G[Classification]
+    G --> H[REAL]
+    G --> I[FAKE]
+    H --> J["Prediction Result + Confidence Score"]
+    I --> J
 ```
 
----
-
-## 🛠️ Technology Stack
-
-| Technology | Purpose |
-|---|---|
-| Python | Programming language |
-| TensorFlow / Keras | Deep learning model |
-| CNN | Image classification |
-| NumPy | Numerical operations |
-| Pillow | Image processing |
-| FastAPI | Backend API |
-| HTML | Web interface |
-| CSS | Interface styling |
-| JavaScript | Frontend interaction |
-| Render | Cloud deployment |
+1. The user uploads an image on the web interface.
+2. The interface sends the image to the FastAPI backend.
+3. The backend preprocesses the image:
+   - resizes it to **200 x 200** pixels
+   - converts it to **RGB**
+   - normalizes the pixel values
+4. The processed image is passed to the trained CNN model.
+5. The model classifies the image as **REAL** or **FAKE**.
+6. The prediction and its confidence score are returned to the user.
 
 ---
 
-## 📁 Project Structure
+## Requirements
 
-```text
-DeepGuard/
-│
-├── main.py
-├── index.html
-├── deepfake_classifier.keras
-├── requirements.txt
-├── Dockerfile
-├── README.md
-│
-└── venv/
-```
+- **Python 3.10, 3.11 or 3.12 (64-bit)**. TensorFlow does not provide packages for newer Python versions (for example 3.13+), so installation fails on them.
+- Git
+- pip (Python package manager)
 
----
-
-## ⚙️ Installation and Setup
-
-### 1. Clone the repository
+Check the installed versions:
 
 ```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
+python --version
 ```
 
-### 2. Navigate to the project directory
+---
+
+## Installation
+
+**1. Clone the repository**
 
 ```bash
-cd deepfake-detection-api
+git clone https://github.com/mahir-iitp/DeepFakeDetect.git
+cd DeepFakeDetect
 ```
 
-### 3. Create a virtual environment
+**2. Create a virtual environment with a supported Python version**
 
-```bash
-python -m venv venv
-```
-
-### 4. Activate the environment
-
-**Windows:**
+Windows (PowerShell):
 
 ```powershell
+py -3.12 -m venv venv
 venv\Scripts\activate
 ```
 
-**Linux / macOS:**
+Linux / macOS:
 
 ```bash
+python3.12 -m venv venv
 source venv/bin/activate
 ```
 
-### 5. Install dependencies
+After activation, the terminal prompt starts with `(venv)`. Confirm the version before continuing:
 
 ```bash
+python --version
+```
+
+The output must show Python 3.10, 3.11 or 3.12.
+
+**3. Install dependencies**
+
+```bash
+python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-### 6. Run the application
+**4. Verify TensorFlow**
 
 ```bash
-python -m uvicorn main:app --reload
-```
-
-### 7. Open the application
-
-Website:
-
-```text
-http://127.0.0.1:8000
-```
-
-API documentation:
-
-```text
-http://127.0.0.1:8000/docs
+python -c "import tensorflow as tf; print(tf.__version__)"
 ```
 
 ---
 
-## 🔌 API Documentation
+## Usage
 
-DeepGuard provides a REST API using FastAPI.
-
-### Available Endpoints
-
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/` | Web interface |
-| GET | `/health` | API health check |
-| POST | `/predict` | Predict real or fake image |
-
-### Example Prediction Request
+**1. Start the FastAPI server**
 
 ```bash
-curl -X POST "http://127.0.0.1:8000/predict" \
-  -F "file=@image.jpg"
+uvicorn main:app --reload
 ```
 
-### Example Response
+> If the main application file or app object has a different name, replace `main:app` with `<file_name>:<app_object>`.
+
+**2. Open the application**
+
+- Web interface: http://127.0.0.1:8000
+- Interactive API docs: http://127.0.0.1:8000/docs
+
+**3. Detect a deepfake**
+
+1. Click upload and select an image (JPG or PNG).
+2. Submit the image.
+3. The result appears as **REAL** or **FAKE** with a confidence score.
+
+---
+
+## Example Output
 
 ```json
 {
-  "prediction": "REAL",
-  "confidence": 96.45,
-  "real_probability": 0.9645,
-  "fake_probability": 0.0355
+  "prediction": "FAKE",
+  "confidence": 0.93
 }
 ```
 
-*The response above is an illustrative example, not an actual model prediction.*
+---
+
+## Project Structure
+
+```
+DeepFakeDetect/
+├── main.py              # FastAPI application
+├── model/               # Trained CNN model files
+├── static/              # Web interface assets
+├── templates/           # HTML pages
+├── requirements.txt     # Python dependencies
+└── README.md
+```
+
+> The structure above is a guide. It should be adjusted to match the actual folders in the repository.
 
 ---
 
-## 📊 Model Information
+## Troubleshooting
 
-| Parameter | Value |
+| Problem | Solution |
 |---|---|
-| Model Type | Convolutional Neural Network |
-| Framework | TensorFlow / Keras |
-| Input Image Size | 200 × 200 |
-| Color Channels | RGB (3) |
-| Preprocessing | Pixel normalization |
-| Output Classes | REAL and FAKE |
-| FAKE Label | 0 |
-| REAL Label | 1 |
-
-### Classification Logic
-
-The model predicts a probability for the REAL class.
-
-- Probability ≥ 0.5 → REAL
-- Probability < 0.5 → FAKE
-
-*This assumes the trained model uses a single sigmoid output with REAL encoded as 1.*
+| `No matching distribution found for tensorflow` | The virtual environment uses an unsupported Python version. Run `python --version`. If it is not 3.10-3.12, delete the `venv` folder and recreate it with `py -3.12 -m venv venv`. |
+| `ModuleNotFoundError: No module named 'tensorflow'` | The virtual environment is not active. Activate it (`venv\Scripts\activate` on Windows) and the prompt should start with `(venv)`. |
+| PowerShell blocks `activate` | Run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once, then activate again. |
+| `git clone` fails | Check that the URL is exactly `https://github.com/mahir-iitp/DeepFakeDetect.git` and that the repository is public. |
+| `cd DeepFakeDetect` fails | Folder names are case-sensitive on Linux and macOS. Use the exact name `DeepFakeDetect`. |
+| `uvicorn` not found | Run `pip install uvicorn` or reinstall the requirements. |
+| Upload fails with a form-data error | Run `pip install python-multipart`. |
+| Model file not found | Confirm the trained model file is present in the model folder. |
 
 ---
 
-## 📸 Screenshots
+## Limitations
 
-Add screenshots of your application here.
-
-### Home Page
-
-![DeepGuard Home Page](screenshots/homepage.png)
-
-### Prediction Result
-
-![DeepGuard Prediction](screenshots/prediction.png)
+- The model is trained for image-based deepfake detection only.
+- Prediction accuracy depends on the training data and may be lower on images from generation methods the model has not seen.
+- Results are probabilistic and should not be treated as definitive proof.
 
 ---
 
-## ☁️ Deployment
+## Contributing
 
-The application can be deployed using cloud hosting platforms such as:
+Contributions are welcome. Users who wish to contribute can:
 
-- [Render](https://render.com/)
-- [Railway](https://railway.com/)
-- [Hugging Face Spaces](https://huggingface.co/spaces)
-
-For Render, connect your GitHub repository and configure:
-
-**Build Command:**
-
-```bash
-pip install -r requirements.txt
-```
-
-**Start Command:**
-
-```bash
-uvicorn main:app --host 0.0.0.0 --port $PORT
-```
-
-Make sure the model file is included in the deployment or downloaded securely during startup.
+1. Fork the repository
+2. Create a new branch (`git checkout -b feature-name`)
+3. Commit their changes
+4. Push the branch and open a Pull Request
 
 ---
 
-## 🔮 Future Improvements
+## License
 
-- Improve model accuracy using larger datasets.
-- Experiment with transfer learning architectures.
-- Add Grad-CAM visual explanations.
-- Support video deepfake detection.
-- Add prediction history.
-- Improve model robustness against unseen image manipulation techniques.
-- Add batch image analysis.
+This project is licensed under the MIT License. See the `LICENSE` file for details.
 
 ---
 
-## ⚠️ Disclaimer
+## Author
 
-DeepGuard is an experimental AI-based image classification system.
-
-Its predictions are not definitive proof that an image is authentic or manipulated. Model performance depends on the training dataset and may vary on unseen images.
-
-Do not use its predictions as the sole basis for high-stakes decisions.
-
----
-
-## 👨‍💻 Author
-
-**Mahir Reza**
-
-Computer Science & Data Analytics Student  
-Indian Institute of Technology Patna
-
-GitHub: [mahir-iitp](https://github.com/mahir-iitp)
-
----
-
-## ⭐ Support
-
-If you find this project interesting, consider giving this repository a ⭐ on GitHub!
-
-**Built with Python, Deep Learning, and FastAPI.**
+Developed by **Mahir** — [GitHub: mahir-iitp](https://github.com/mahir-iitp)
